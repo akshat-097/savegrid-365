@@ -298,6 +298,30 @@ function Dashboard({active,completed,totalSaved,count,pct,remaining,onSave,onRan
           <span>Goal: {money(TOTAL_GOAL)}</span>
         </div>
       </div>
+      {/* Today's suggestion */}
+{count < MAX && (
+  <div className="suggestion-card">
+    <div className="suggestion-icon">
+      <Target size={20}/>
+    </div>
+
+    <div className="suggestion-content">
+      <span className="eyebrow">TODAY'S SUGGESTION</span>
+      <h3>Try saving ₹{getDailySuggestion(completed)}</h3>
+      <p>
+        Number #{getDailySuggestion(completed)} is still available.
+        A small saving today keeps your challenge moving.
+      </p>
+    </div>
+
+    <button
+      className="primary suggestion-button"
+      onClick={() => onSave(getDailySuggestion(completed))}
+    >
+      Save ₹{getDailySuggestion(completed)}
+    </button>
+  </div>
+)}
 
       <div className="section-head">
         <div>
@@ -375,7 +399,62 @@ function Dashboard({active,completed,totalSaved,count,pct,remaining,onSave,onRan
           );
         })}
       </div>
+      {/* Achievements */}
+<div className="achievements-section">
+  <div className="section-head achievement-head">
+    <div>
+      <div className="eyebrow">YOUR MILESTONES</div>
+      <h2>Achievements</h2>
+      <p>Keep saving and unlock new milestones.</p>
+    </div>
+  </div>
 
+  <div className="achievement-grid">
+
+    <Achievement
+      icon="🌱"
+      title="First Step"
+      description="Complete your first number"
+      unlocked={count >= 1}
+    />
+
+    <Achievement
+      icon="💯"
+      title="₹100 Saved"
+      description="Save at least ₹100"
+      unlocked={totalSaved >= 100}
+    />
+
+    <Achievement
+      icon="🎯"
+      title="25 Numbers"
+      description="Complete 25 numbers"
+      unlocked={count >= 25}
+    />
+
+    <Achievement
+      icon="🔥"
+      title="7 Day Streak"
+      description="Save for 7 consecutive days"
+      unlocked={streak >= 7}
+    />
+
+    <Achievement
+      icon="💎"
+      title="100 Numbers"
+      description="Complete 100 numbers"
+      unlocked={count >= 100}
+    />
+
+    <Achievement
+      icon="👑"
+      title="Challenge Complete"
+      description="Complete all 365 numbers"
+      unlocked={count === MAX}
+    />
+
+  </div>
+</div>
       {count === MAX && (
         <div className="complete-banner">
           <Sparkles/>
@@ -405,24 +484,159 @@ function numbersCompletedInRange(start, end, completed) {
 
   return total;
 }
+function getDailySuggestion(completed) {
+  const available = [];
 
+  for (let n = 1; n <= MAX; n++) {
+    if (!completed.has(n)) {
+      available.push(n);
+    }
+  }
+
+  if (!available.length) return null;
+
+  const today = new Date();
+  const daySeed =
+    today.getFullYear() * 1000 +
+    today.getMonth() * 50 +
+    today.getDate();
+
+  return available[daySeed % available.length];
+}
+function Achievement({icon,title,description,unlocked}) {
+  return (
+    <div className={`achievement ${unlocked ? "unlocked" : "locked"}`}>
+      <div className="achievement-icon">
+        {unlocked ? icon : "🔒"}
+      </div>
+
+      <div>
+        <b>{title}</b>
+        <span>{description}</span>
+      </div>
+
+      {unlocked && <Check size={17}/>}
+    </div>
+  );
+}
 function Stat({icon,label,value,sub}) {
   return <div className="stat"><div className="stat-icon">{React.cloneElement(icon,{size:18})}</div><div><small>{label}</small><b>{value}</b><span>{sub}</span></div></div>
 }
 
 function HistoryView({entries,search,setSearch,onDelete}) {
-  const total=entries.reduce((a,e)=>a+e.number,0);
-  return <div className="history">
-    <div className="page-head"><div><div className="eyebrow">YOUR JOURNAL</div><h1>Saving history</h1><p>Every saving you've recorded in this piggy bank.</p></div><div className="history-total">{money(total)} shown</div></div>
-    <input className="search" placeholder="Search by amount or date…" value={search} onChange={e=>setSearch(e.target.value)}/>
-    {!entries.length?<div className="empty"><History size={36}/><h3>No savings yet</h3><p>Pick a number from the Challenge tab to start your history.</p></div>:
-    <div className="history-list">{entries.map(e=><div className="history-row" key={e.id}>
-      <div className="history-number">#{e.number}</div><div className="history-main"><b>{money(e.number)}</b><span>{new Date(e.date+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</span></div>
-      <button className="danger-ghost" onClick={()=>onDelete(e.id)} title="Remove saving"><Trash2 size={17}/></button>
-    </div>)}</div>}
-  </div>
-}
+  const total = entries.reduce((a,e) => a + e.number, 0);
+  const count = entries.length;
 
+  const largest = entries.length
+    ? Math.max(...entries.map(e => e.number))
+    : 0;
+
+  const smallest = entries.length
+    ? Math.min(...entries.map(e => e.number))
+    : 0;
+
+  const average = count ? Math.round(total / count) : 0;
+
+  return (
+    <div className="history">
+
+      <div className="page-head">
+        <div>
+          <div className="eyebrow">YOUR JOURNAL</div>
+          <h1>Saving history</h1>
+          <p>Every saving you've recorded in this piggy bank.</p>
+        </div>
+
+        <div className="history-total">
+          {money(total)} shown
+        </div>
+      </div>
+
+
+      <div className="history-stats">
+
+        <div className="history-stat">
+          <span>Saved</span>
+          <b>{money(total)}</b>
+        </div>
+
+        <div className="history-stat">
+          <span>Savings</span>
+          <b>{count}</b>
+        </div>
+
+        <div className="history-stat">
+          <span>Largest</span>
+          <b>{largest ? money(largest) : "₹0"}</b>
+        </div>
+
+        <div className="history-stat">
+          <span>Average</span>
+          <b>{average ? money(average) : "₹0"}</b>
+        </div>
+
+      </div>
+
+
+      <input
+        className="search"
+        placeholder="Search by amount or date…"
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+      />
+
+
+      {!entries.length ? (
+        <div className="empty">
+          <History size={36}/>
+          <h3>No savings yet</h3>
+          <p>
+            Pick a number from the Challenge tab to start your history.
+          </p>
+        </div>
+      ) : (
+
+        <div className="history-list">
+
+          {entries.map(e => (
+            <div className="history-row" key={e.id}>
+
+              <div className="history-number">
+                #{e.number}
+              </div>
+
+              <div className="history-main">
+                <b>{money(e.number)}</b>
+
+                <span>
+                  {new Date(e.date + "T12:00:00").toLocaleDateString(
+                    "en-IN",
+                    {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric"
+                    }
+                  )}
+                </span>
+              </div>
+
+              <button
+                className="danger-ghost"
+                onClick={() => onDelete(e.id)}
+                title="Remove saving"
+              >
+                <Trash2 size={17}/>
+              </button>
+
+            </div>
+          ))}
+
+        </div>
+      )}
+
+    </div>
+  );
+}
 function SettingsView({active,onRename,onDelete,onExport,onImport}) {
   return <div className="settings-page">
     <div className="page-head"><div><div className="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Manage this piggy bank and your local data.</p></div></div>
