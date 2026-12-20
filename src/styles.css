@@ -4307,3 +4307,7 @@ input:focus {
     text-align: left !important;
   }
 }
+html,
+body {
+  background: #020617;
+}
