@@ -4181,3 +4181,19 @@ input:focus {
     gap: 8px;
   }
 }
+.saving-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .saving-actions {
+    width: 100%;
+  }
+
+  .saving-actions .secondary {
+    flex: 1;
+    justify-content: center;
+  }
+}

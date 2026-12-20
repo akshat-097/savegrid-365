@@ -659,8 +659,15 @@ function Modal({modal,onClose,onSave,onCreate,onRename,onDelete,completed}) {
   if(modal.type==="save") {
     const n=Number(value);
     const valid=n>=1&&n<=MAX&&Number.isInteger(n)&&!completed.has(n);
-    return <Overlay onClose={onClose}><div className="modal"><div className="modal-icon"><PiggyBank/></div><h2>{modal.prefill?"Lucky pick!":"Save money"}</h2><p>{modal.prefill?`Your randomly selected unused number is ₹${modal.prefill}.`:"How much are you saving today? Choose any unused number from ₹1 to ₹365."}</p>
-      <label className="field-label">Saving amount</label><div className="amount-input"><span>₹</span><input autoFocus type="number" min="1" max="365" value={value} onChange={e=>setValue(e.target.value)} placeholder="122"/></div>
+    return <Overlay onClose={onClose}><div className="modal"><div className="modal-icon"><PiggyBank/></div><h2>{modal.prefill ? "Lucky pick!" : "Enter number"}</h2>
+
+<p>
+  {modal.prefill
+    ? `Your randomly selected unused number is ₹${modal.prefill}.`
+    : "Enter any unused challenge number from ₹1 to ₹365."}
+</p>
+
+<label className="field-label">Challenge number</label><div className="amount-input"><span>₹</span><input autoFocus type="number" min="1" max="365" value={value} onChange={e=>setValue(e.target.value)} placeholder="122"/></div>
       <label className="field-label">Date</label><input className="input" type="date" value={date} onChange={e=>setDate(e.target.value)}/>
       {value && !valid && <div className="error">Enter an unused whole number from 1 to 365.</div>}
       <div className="modal-actions"><button className="secondary" onClick={onClose}>Cancel</button><button className="primary" disabled={!valid} onClick={()=>onSave(n,date)}>Confirm saving</button></div>
