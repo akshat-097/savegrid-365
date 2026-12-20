@@ -298,8 +298,7 @@ function Dashboard({active,completed,totalSaved,count,pct,remaining,onSave,onRan
           <span>Goal: {money(TOTAL_GOAL)}</span>
         </div>
       </div>
-      {/* Today's suggestion */}
-{count < MAX && (
+      {count < MAX && (
   <div className="suggestion-card">
     <div className="suggestion-icon">
       <Target size={20}/>
@@ -307,7 +306,9 @@ function Dashboard({active,completed,totalSaved,count,pct,remaining,onSave,onRan
 
     <div className="suggestion-content">
       <span className="eyebrow">TODAY'S SUGGESTION</span>
+
       <h3>Try saving ₹{getDailySuggestion(completed)}</h3>
+
       <p>
         Number #{getDailySuggestion(completed)} is still available.
         A small saving today keeps your challenge moving.
@@ -322,6 +323,7 @@ function Dashboard({active,completed,totalSaved,count,pct,remaining,onSave,onRan
     </button>
   </div>
 )}
+    
 
       <div className="section-head">
         <div>
@@ -482,6 +484,7 @@ function numbersCompletedInRange(start, end, completed) {
     if (completed.has(n)) total++;
   }
 
+
   return total;
 }
 function getDailySuggestion(completed) {
@@ -496,6 +499,7 @@ function getDailySuggestion(completed) {
   if (!available.length) return null;
 
   const today = new Date();
+
   const daySeed =
     today.getFullYear() * 1000 +
     today.getMonth() * 50 +
@@ -503,6 +507,7 @@ function getDailySuggestion(completed) {
 
   return available[daySeed % available.length];
 }
+
 function Achievement({icon,title,description,unlocked}) {
   return (
     <div className={`achievement ${unlocked ? "unlocked" : "locked"}`}>
