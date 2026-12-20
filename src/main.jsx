@@ -184,86 +184,226 @@ function App() {
 }
 
 function Dashboard({active,completed,totalSaved,count,pct,remaining,onSave,onRandom,onRename}) {
-  const todayDone=active.entries.some(e=>e.date===todayISO());
-  const streak=calculateStreak(active.entries);
-  const avg=count?totalSaved/count:0;
-  const available=MAX-count;
+  const todayDone = active.entries.some(e => e.date === todayISO());
+  const streak = calculateStreak(active.entries);
+  const avg = count ? totalSaved / count : 0;
+  const available = MAX - count;
 
-  return <div className="dashboard">
-    <div className="hero">
-  <div className="hero-info">
-    <div className="eyebrow">CURRENT PIGGY BANK</div>
+  const ranges = Array.from({ length: 15 }, (_, i) => ({
+    start: i * 25 + 1,
+    end: Math.min((i + 1) * 25, MAX),
+  }));
 
-    <h1>
-      {active.name}
-      <button className="inline-edit" onClick={onRename}>
-        <Pencil size={15}/>
-      </button>
-    </h1>
+  const [selectedRange, setSelectedRange] = useState(0);
 
-    <p>
-      Pick any unused number. Save that amount somewhere.
-      The app tracks the rest.
-    </p>
+  const currentRange = ranges[selectedRange];
 
-    <button className="primary big" onClick={()=>onSave(null)}>
-      <Plus size={19}/>
-      Save money
-    </button>
-  </div>
+  const numbers = Array.from(
+    { length: currentRange.end - currentRange.start + 1 },
+    (_, i) => currentRange.start + i
+  );
 
-  <div className="hero-summary">
+  return (
+    <div className="dashboard">
 
-    <div className="hero-total">
-      <span>TOTAL SAVED</span>
-      <strong>{money(totalSaved)}</strong>
-      <small>of {money(TOTAL_GOAL)}</small>
-    </div>
+      <div className="hero">
+        <div className="hero-info">
+          <div className="eyebrow">CURRENT PIGGY BANK</div>
 
-    <div
-      className="hero-ring"
-      style={{
-        "--progress": `${pct * 3.6}deg`
-      }}
-    >
-      <div className="hero-ring-inner">
-        <strong>{pct.toFixed(1)}%</strong>
-        <span>Complete</span>
+          <h1>
+            {active.name}
+            <button className="inline-edit" onClick={onRename}>
+              <Pencil size={15}/>
+            </button>
+          </h1>
+
+          <p>
+            Pick any unused number. Save that amount somewhere.
+            The app tracks the rest.
+          </p>
+
+          <button className="primary big" onClick={() => onSave(null)}>
+            <Plus size={19}/>
+            Save money
+          </button>
+        </div>
+
+        <div className="hero-summary">
+          <div className="hero-total">
+            <span>TOTAL SAVED</span>
+            <strong>{money(totalSaved)}</strong>
+            <small>of {money(TOTAL_GOAL)}</small>
+          </div>
+
+          <div
+            className="hero-ring"
+            style={{
+              "--progress": `${pct * 3.6}deg`
+            }}
+          >
+            <div className="hero-ring-inner">
+              <strong>{pct.toFixed(1)}%</strong>
+              <span>Complete</span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-  </div>
-</div>
+      <div className="stats-grid">
+        <Stat
+          icon={<WalletCards/>}
+          label="Saved so far"
+          value={money(totalSaved)}
+          sub={`of ${money(TOTAL_GOAL)}`}
+        />
 
-    <div className="stats-grid">
-      <Stat icon={<WalletCards/>} label="Saved so far" value={money(totalSaved)} sub={`of ${money(TOTAL_GOAL)}`} />
-      <Stat icon={<Target/>} label="Numbers completed" value={`${count} / ${MAX}`} sub={`${pct.toFixed(1)}% complete`} />
-      <Stat icon={<Flame/>} label="Saving streak" value={`${streak} day${streak===1?"":"s"}`} sub={todayDone?"Saved today ✓":"Not saved today"} />
-      <Stat icon={<TrendingUp/>} label="Average saving" value={money(avg)} sub={`${available} numbers remaining`} />
-    </div>
+        <Stat
+          icon={<Target/>}
+          label="Numbers completed"
+          value={`${count} / ${MAX}`}
+          sub={`${pct.toFixed(1)}% complete`}
+        />
 
-    <div className="progress-card">
-      <div className="progress-head"><div><b>Challenge progress</b><span>{money(remaining)} remaining</span></div><strong>{pct.toFixed(1)}%</strong></div>
-      <div className="progress"><i style={{width:`${pct}%`}}/></div>
-      <div className="progress-foot"><span>{count} completed</span><span>Goal: {money(TOTAL_GOAL)}</span></div>
-    </div>
+        <Stat
+          icon={<Flame/>}
+          label="Saving streak"
+          value={`${streak} day${streak === 1 ? "" : "s"}`}
+          sub={todayDone ? "Saved today ✓" : "Not saved today"}
+        />
 
-    <div className="section-head">
-      <div><h2>Choose your saving</h2><p>Completed numbers are locked. You can save any remaining amount.</p></div>
-      <button className="secondary" onClick={onRandom}><Dice5 size={17}/> Lucky pick</button>
-    </div>
+        <Stat
+          icon={<TrendingUp/>}
+          label="Average saving"
+          value={money(avg)}
+          sub={`${available} numbers remaining`}
+        />
+      </div>
 
-    <div className="number-grid">
-      {Array.from({length:MAX},(_,i)=>i+1).map(n=>{
-        const done=completed.has(n);
-        return <button key={n} disabled={done} className={`number ${done?"done":""}`} onClick={()=>onSave(n)} title={done?`₹${n} already saved`:`Save ₹${n}`}>
-          {done?<Check size={14}/>:n}
+      <div className="progress-card">
+        <div className="progress-head">
+          <div>
+            <b>Challenge progress</b>
+            <span>{money(remaining)} remaining</span>
+          </div>
+
+          <strong>{pct.toFixed(1)}%</strong>
+        </div>
+
+        <div className="progress">
+          <i style={{ width: `${pct}%` }}/>
+        </div>
+
+        <div className="progress-foot">
+          <span>{count} completed</span>
+          <span>Goal: {money(TOTAL_GOAL)}</span>
+        </div>
+      </div>
+
+      <div className="section-head">
+        <div>
+          <h2>Choose your saving</h2>
+          <p>
+            Pick a number from the range below. Completed numbers are locked.
+          </p>
+        </div>
+
+        <button className="secondary" onClick={onRandom}>
+          <Dice5 size={17}/>
+          Lucky pick
         </button>
-      })}
-    </div>
+      </div>
 
-    {count===MAX && <div className="complete-banner"><Sparkles/><div><b>Challenge complete!</b><span>You saved the full {money(TOTAL_GOAL)} across all 365 numbers.</span></div><Trophy/></div>}
-  </div>
+      <div className="range-selector">
+        {ranges.map((range, index) => {
+          const rangeCompleted = numbersCompletedInRange(
+            range.start,
+            range.end,
+            completed
+          );
+
+          return (
+            <button
+              key={range.start}
+              className={`range-chip ${
+                selectedRange === index ? "active" : ""
+              }`}
+              onClick={() => setSelectedRange(index)}
+            >
+              <span>
+                {range.start}–{range.end}
+              </span>
+
+              <small>
+                {rangeCompleted}/{range.end - range.start + 1}
+              </small>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="active-range-head">
+        <div>
+          <span className="eyebrow">CURRENT RANGE</span>
+          <h3>
+            {currentRange.start}–{currentRange.end}
+          </h3>
+        </div>
+
+        <span className="range-progress">
+          {numbers.filter(n => completed.has(n)).length}/{numbers.length} saved
+        </span>
+      </div>
+
+      <div className="number-grid grouped-number-grid">
+        {numbers.map(n => {
+          const done = completed.has(n);
+
+          return (
+            <button
+              key={n}
+              disabled={done}
+              className={`number ${done ? "done" : ""}`}
+              onClick={() => onSave(n)}
+              title={
+                done
+                  ? `₹${n} already saved`
+                  : `Save ₹${n}`
+              }
+            >
+              {done ? <Check size={18}/> : n}
+            </button>
+          );
+        })}
+      </div>
+
+      {count === MAX && (
+        <div className="complete-banner">
+          <Sparkles/>
+
+          <div>
+            <b>Challenge complete!</b>
+            <span>
+              You saved the full {money(TOTAL_GOAL)} across all 365 numbers.
+            </span>
+          </div>
+
+          <Trophy/>
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+
+function numbersCompletedInRange(start, end, completed) {
+  let total = 0;
+
+  for (let n = start; n <= end; n++) {
+    if (completed.has(n)) total++;
+  }
+
+  return total;
 }
 
 function Stat({icon,label,value,sub}) {
