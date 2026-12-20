@@ -1,12 +1,18 @@
 {
   "name": "SaveGrid 365",
   "short_name": "SaveGrid",
-  "description": "Flexible 1–365 savings challenge tracker",
-  "start_url": "/",
+  "description": "365 Day Savings Challenge",
+  "start_url": "/savegrid-365/",
+  "scope": "/savegrid-365/",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
+  "background_color": "#f3f6f2",
+  "theme_color": "#789b82",
   "icons": [
-    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+    {
+      "src": "/savegrid-365/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

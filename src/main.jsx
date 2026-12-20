@@ -295,5 +295,5 @@ function calculateStreak(entries) {
   return streak;
 }
 
-if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/savegrid-365/sw.js").catch(() => {}));
 createRoot(document.getElementById("root")).render(<App/>);
