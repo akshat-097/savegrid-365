@@ -191,13 +191,49 @@ function Dashboard({active,completed,totalSaved,count,pct,remaining,onSave,onRan
 
   return <div className="dashboard">
     <div className="hero">
-      <div>
-        <div className="eyebrow">CURRENT PIGGY BANK</div>
-        <h1>{active.name} <button className="inline-edit" onClick={onRename}><Pencil size={15}/></button></h1>
-        <p>Pick any unused number. Save that amount somewhere. The app tracks the rest.</p>
-      </div>
-      <button className="primary big" onClick={()=>onSave(null)}><Plus size={19}/> Save money</button>
+  <div className="hero-info">
+    <div className="eyebrow">CURRENT PIGGY BANK</div>
+
+    <h1>
+      {active.name}
+      <button className="inline-edit" onClick={onRename}>
+        <Pencil size={15}/>
+      </button>
+    </h1>
+
+    <p>
+      Pick any unused number. Save that amount somewhere.
+      The app tracks the rest.
+    </p>
+
+    <button className="primary big" onClick={()=>onSave(null)}>
+      <Plus size={19}/>
+      Save money
+    </button>
+  </div>
+
+  <div className="hero-summary">
+
+    <div className="hero-total">
+      <span>TOTAL SAVED</span>
+      <strong>{money(totalSaved)}</strong>
+      <small>of {money(TOTAL_GOAL)}</small>
     </div>
+
+    <div
+      className="hero-ring"
+      style={{
+        "--progress": `${pct * 3.6}deg`
+      }}
+    >
+      <div className="hero-ring-inner">
+        <strong>{pct.toFixed(1)}%</strong>
+        <span>Complete</span>
+      </div>
+    </div>
+
+  </div>
+</div>
 
     <div className="stats-grid">
       <Stat icon={<WalletCards/>} label="Saved so far" value={money(totalSaved)} sub={`of ${money(TOTAL_GOAL)}`} />
