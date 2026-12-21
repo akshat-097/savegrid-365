@@ -188,6 +188,184 @@ function Dashboard({active,completed,totalSaved,count,pct,remaining,onSave,onRan
   const streak = calculateStreak(active.entries);
   const avg = count ? totalSaved / count : 0;
   const available = MAX - count;
+ async function shareProgress() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+
+  const ctx = canvas.getContext("2d");
+
+  // Background
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+  bg.addColorStop(0, "#020617");
+  bg.addColorStop(0.55, "#07101c");
+  bg.addColorStop(1, "#020617");
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1350);
+
+  // Green glow
+  const glow = ctx.createRadialGradient(850, 120, 20, 850, 120, 500);
+  glow.addColorStop(0, "rgba(57,255,104,0.18)");
+  glow.addColorStop(1, "rgba(57,255,104,0)");
+
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 1080, 700);
+
+  // Top accent
+  const accent = ctx.createLinearGradient(0, 0, 1080, 0);
+  accent.addColorStop(0, "#39ff68");
+  accent.addColorStop(0.5, "#38bdf8");
+  accent.addColorStop(1, "#a78bfa");
+
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, 1080, 8);
+
+  // Brand
+  ctx.fillStyle = "#39ff68";
+  ctx.font = "bold 42px Arial";
+  ctx.fillText("SaveGrid 365", 80, 110);
+
+  ctx.fillStyle = "#64748b";
+  ctx.font = "24px Arial";
+  ctx.fillText(active.name, 80, 150);
+
+  // Title
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 52px Arial";
+  ctx.fillText("My Savings Progress", 80, 255);
+
+  // Main amount
+  ctx.fillStyle = "#39ff68";
+  ctx.font = "bold 100px Arial";
+  ctx.fillText(money(totalSaved), 80, 390);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "26px Arial";
+  ctx.fillText("saved", 85, 435);
+
+  // Stats cards
+  const cards = [
+    {
+      x: 80,
+      title: "NUMBERS",
+      value: `${count} / 365`,
+    },
+    {
+      x: 385,
+      title: "COMPLETE",
+      value: `${pct.toFixed(1)}%`,
+    },
+    {
+      x: 690,
+      title: "STREAK",
+      value: `🔥 ${streak} days`,
+    },
+  ];
+
+  cards.forEach(card => {
+    ctx.fillStyle = "#07101c";
+    ctx.strokeStyle = "#172337";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.roundRect(card.x, 520, 280, 170, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 18px Arial";
+    ctx.fillText(card.title, card.x + 25, 560);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 32px Arial";
+    ctx.fillText(card.value, card.x + 25, 620);
+  });
+
+  // Remaining
+  ctx.fillStyle = "#07101c";
+  ctx.strokeStyle = "rgba(57,255,104,0.2)";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.roundRect(80, 735, 920, 130, 20);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "24px Arial";
+  ctx.fillText("Still to save", 115, 785);
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 38px Arial";
+  ctx.fillText(money(remaining), 115, 835);
+
+  // Challenge message
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 38px Arial";
+  ctx.fillText("Can you complete ₹66,795?", 80, 1000);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "25px Arial";
+  ctx.fillText(
+    "Pick a number. Save that amount. Complete all 365.",
+    80,
+    1050
+  );
+
+  // Footer
+  ctx.fillStyle = "#172337";
+  ctx.fillRect(80, 1130, 920, 2);
+
+  ctx.fillStyle = "#39ff68";
+  ctx.font = "bold 26px Arial";
+  ctx.fillText("SAVEGRID 365", 80, 1190);
+
+  ctx.fillStyle = "#64748b";
+  ctx.font = "22px Arial";
+  ctx.fillText("savegrid-365.github.io/savegrid-365", 80, 1230);
+
+  // Create image
+  canvas.toBlob(async blob => {
+    if (!blob) return;
+
+    const file = new File(
+      [blob],
+      "savegrid-365-progress.png",
+      { type: "image/png" }
+    );
+
+    try {
+      if (
+        navigator.share &&
+        navigator.canShare &&
+        navigator.canShare({ files: [file] })
+      ) {
+        await navigator.share({
+          title: "My SaveGrid 365 Progress",
+          text: "🎯 My SaveGrid 365 savings progress",
+          files: [file],
+        });
+
+        return;
+      }
+
+      // Desktop fallback
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+
+      a.href = url;
+      a.download = "savegrid-365-progress.png";
+      a.click();
+
+      URL.revokeObjectURL(url);
+
+      alert("Progress card downloaded!");
+    } catch (error) {
+      console.log("Share cancelled:", error);
+    }
+  }, "image/png");
+}
 
   const ranges = Array.from({ length: 15 }, (_, i) => ({
     start: i * 25 + 1,
@@ -226,6 +404,10 @@ function Dashboard({active,completed,totalSaved,count,pct,remaining,onSave,onRan
             <Plus size={19}/>
             Save money
           </button>
+          <button className="secondary share-progress-btn" onClick={shareProgress}>
+  <Sparkles size={17}/>
+  Share Progress
+</button>
         </div>
 
         <div className="hero-summary">
