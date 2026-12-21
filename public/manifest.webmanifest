@@ -6,7 +6,7 @@
   "scope": "/savegrid-365/",
   "display": "standalone",
   "theme_color": "#020617",
-"background_color": "#020617"
+"background_color": "#020617",
   "icons": [
     {
       "src": "/savegrid-365/icon.svg",
